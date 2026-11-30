@@ -1,16 +1,31 @@
-# React + Vite
+# IntelliMine.OCP — Industrial IoT Command Center
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**IntelliMine.OCP** is a real-time, AI-driven Digital Twin and Spatial Command Center designed for OCP Group’s Sidi Chennane Zone 4 mining operations. It unifies live fleet telemetry, spatial topology, predictive machine learning, and an Agentic Data Copilot into a single glassmorphic interface.
 
-Currently, two official plugins are available:
+## 🚀 Core Features
+- **Spatial Digital Twin:** An interactive, path-bound Leaflet map of the Khouribga mine circuit. Features live truck tracking, geofenced zones (`Crusher 01`, `Maint Bay`), and a route-tracing tool.
+- **Real-Time Streaming:** Server-Sent Events (SSE) push live telemetry (temperature, utilization) from the backend to the React client every 3 seconds.
+- **Predictive Maintenance (ML):** A hyperparameter-tuned `RandomForestRegressor` (Scikit-Learn) predicts machine risk scores and maintenance costs based on historical downtime features.
+- **Explainable AI (XAI):** The ML engine returns feature importances, allowing the UI to display exactly *why* a machine is at risk.
+- **Agentic Operations Copilot:** A natural language assistant powered by a Pandas data engine that queries actual historical shift logs to answer operational questions.
+- **Live Shift Supervisor:** Tracks operator duty statuses, safety scores, and machine assignments.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🛠 Tech Stack
+- **Frontend:** React 19, Vite, Tailwind CSS, Leaflet, Recharts, Lucide Icons.
+- **Backend:** Python 3.12, FastAPI, Uvicorn, Pandas.
+- **Machine Learning:** Scikit-Learn, Joblib, GridSearchCV.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## ⚙️ Architecture
+```text
+[Excel Spreadsheets] 
+       │
+       ▼
+[ETL Pipeline (Pandas)] ──► [JSON Data Store]
+                                 │
+                                 ▼
+                       [FastAPI Backend]
+                     /         │         \
+            (SSE Stream)  (REST API)  (ML Engine)
+                 │             │           │
+                 ▼             ▼           ▼
+[React Frontend] ◄─── [Leaflet Map] ◄─ [Random Forest]
