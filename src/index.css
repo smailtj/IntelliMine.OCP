@@ -2,38 +2,135 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+/* ==========================================================================
+   Mine Circuit Map — Leaflet overrides & marker styling
+   ========================================================================== */
+
+/* 1. Force Dark Tactical Satellite Filter */
+.leaflet-container {
+  background: #06080d !important;
+  font-family: inherit;
+  outline: none;
 }
 
-body {
-  margin: 0;
-  background-color: #0b1120;
-  color: #e2e8f0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+.mine-map-satellite .leaflet-tile-pane {
+  filter: grayscale(92%) brightness(0.28) contrast(1.45) saturate(0.35) !important;
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.mine-map-dark .leaflet-tile-pane {
+  filter: brightness(0.88) contrast(1.18) !important;
 }
-::-webkit-scrollbar-track {
-  background: #0f172a;
+
+/* Hide default Leaflet attribution (we set it to false in JS anyway) */
+.leaflet-control-attribution {
+  display: none !important;
 }
-::-webkit-scrollbar-thumb {
-  background: #334155;
+
+/* --- Vehicle Markers Base --- */
+.mine-marker-wrap { 
+  background: none !important; 
+  border: none !important; 
+}
+.mine-marker { 
+  position: relative; 
+  width: 0; 
+  height: 0; 
+}
+.mine-dot {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--marker-size, 14px);
+  height: var(--marker-size, 14px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--marker-color);
+  box-shadow: 0 0 0 2px #06080d, 0 0 12px var(--marker-color), 0 0 24px var(--marker-color);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.mine-marker:hover .mine-dot {
+  transform: translate(-50%, -50%) scale(1.35);
+  box-shadow: 0 0 0 2px #06080d, 0 0 18px var(--marker-color), 0 0 36px var(--marker-color);
+}
+.mine-marker.is-critical .mine-dot {
+  animation: mine-critical-pulse 1.7s ease-in-out infinite;
+}
+@keyframes mine-critical-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px #06080d, 0 0 14px #f43f5e, 0 0 26px #f43f5e; }
+  50%      { box-shadow: 0 0 0 2px #06080d, 0 0 22px #f43f5e, 0 0 44px #f43f5e, 0 0 60px rgba(244,63,94,0.45); }
+}
+.mine-chevron {
+  position: absolute;
+  top: calc(var(--marker-size, 14px) * -0.95);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px var(--marker-color));
+}
+
+/* 2. Anti-clutter label cascade */
+.mine-label {
+  position: absolute;
+  top: calc(var(--marker-size, 14px) * -2.9);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 7px;
+  background: rgba(7, 9, 14, 0.94);
+  border: 1px solid var(--marker-color);
+  border-radius: 5px;
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--marker-color);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  display: none; /* Hidden by default */
+  z-index: 10;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Show ONLY on hover, selected, critical, or zoom >= 16 */
+.leaflet-container.show-all-labels .mine-label,
+.mine-marker.is-critical .mine-label,
+.mine-marker.is-selected .mine-label,
+.mine-marker:hover .mine-label {
+  display: block;
+}
+
+/* --- Zone & Bay Label Wrappers (Prevents white boxes) --- */
+.zone-label-wrap,
+.bay-label-wrap,
+.route-endpoint-wrap { 
+  background: none !important; 
+  border: none !important; 
+}
+
+.bay-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+/* Route Endpoint Pills */
+.route-endpoint {
+  position: absolute;
+  transform: translate(-50%, 10px);
+  white-space: nowrap;
+  padding: 1px 6px;
+  background: rgba(7, 9, 14, 0.92);
+  border: 1px solid var(--endpoint-color);
   border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #475569;
-}
-
-@layer components {
-  .card {
-    @apply bg-slate-900/80 backdrop-blur border border-slate-800 rounded-xl;
-  }
-  .card-hover {
-    @apply transition-all duration-200 hover:border-slate-700 hover:shadow-lg hover:shadow-slate-950/50;
-  }
+  font-family: ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--endpoint-color);
+  letter-spacing: 0.1em;
+  pointer-events: none;
 }
